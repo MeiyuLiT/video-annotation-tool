@@ -108,11 +108,192 @@
   min-width: 120px;
 }
 
-.progress-bar {
-  width: 100%;
-  height: 6px;
-  accent-color: var(--accent);
+/* Annotation timeline */
+.annotation-timeline {
+  position: relative;
+  padding-top: 2.75rem;
+}
+
+.annotation-timeline--disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.timeline-track {
+  position: relative;
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
   cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+
+.timeline-track:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.timeline-interval-highlight {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: var(--accent);
+  opacity: 0.35;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.timeline-playhead {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  margin-top: -6px;
+  background: var(--accent);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.timeline-marker {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 3;
+  line-height: 0;
+  transition: transform 0.12s;
+}
+
+.timeline-marker:hover {
+  transform: translateX(-50%) scale(1.12);
+}
+
+.timeline-marker:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.timeline-marker--end:focus-visible {
+  outline-color: var(--danger);
+}
+
+.timeline-flag {
+  display: block;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+}
+
+.timeline-floating-dialog {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  min-width: 6.25rem;
+  padding: 0.5rem 0.75rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  z-index: 4;
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.12),
+    0 1px 4px rgba(0, 0, 0, 0.06);
+  transition:
+    box-shadow 0.15s,
+    border-color 0.15s,
+    transform 0.12s;
+}
+
+.timeline-floating-dialog::before,
+.timeline-floating-dialog::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 7px solid transparent;
+  pointer-events: none;
+}
+
+.timeline-floating-dialog::before {
+  margin-top: 1px;
+  border-top-color: var(--border);
+}
+
+.timeline-floating-dialog::after {
+  border-top-color: var(--surface);
+}
+
+.timeline-floating-dialog__label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.timeline-floating-dialog--start .timeline-floating-dialog__label {
+  color: var(--flag-start);
+}
+
+.timeline-floating-dialog--end .timeline-floating-dialog__label {
+  color: var(--flag-end);
+}
+
+.timeline-floating-dialog__time {
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.timeline-floating-dialog__hint {
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-top: 0.1rem;
+}
+
+.timeline-floating-dialog--start:hover {
+  border-color: var(--flag-start);
+  box-shadow:
+    0 6px 24px rgba(22, 163, 74, 0.2),
+    0 2px 6px rgba(0, 0, 0, 0.08);
+  transform: translateX(-50%) translateY(-2px);
+}
+
+.timeline-floating-dialog--end:hover {
+  border-color: var(--flag-end);
+  box-shadow:
+    0 6px 24px rgba(220, 38, 38, 0.16),
+    0 2px 6px rgba(0, 0, 0, 0.08);
+  transform: translateX(-50%) translateY(-2px);
+}
+
+.timeline-floating-dialog--start:focus-visible {
+  outline: 2px solid var(--flag-start);
+  outline-offset: 2px;
+}
+
+.timeline-floating-dialog--end:focus-visible {
+  outline: 2px solid var(--flag-end);
+  outline-offset: 2px;
 }
 
 .timestamp-display {
@@ -153,6 +334,22 @@
   margin: 0 0 1rem;
   font-size: 0.875rem;
   color: var(--text-muted);
+}
+
+.annotation-form--disabled .form-hint {
+  color: var(--text-muted);
+}
+
+.annotation-fields {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.annotation-fields:disabled {
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 .field {
@@ -347,7 +544,7 @@
 .col-timestamp {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  width: 6rem;
+  width: 11rem;
 }
 
 .col-category {

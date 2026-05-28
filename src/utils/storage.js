@@ -1,11 +1,23 @@
 const STORAGE_KEY = 'video-annotation-tool-data';
 
+function migrateAnnotation(annotation) {
+  if (annotation.startTime != null && annotation.endTime != null) {
+    return annotation;
+  }
+  if (annotation.timestamp != null) {
+    const { timestamp, ...rest } = annotation;
+    return { ...rest, startTime: timestamp, endTime: timestamp };
+  }
+  return annotation;
+}
+
 export function loadAnnotations() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map(migrateAnnotation);
   } catch {
     return [];
   }

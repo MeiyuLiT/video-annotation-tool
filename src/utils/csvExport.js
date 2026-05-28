@@ -8,17 +8,19 @@ function escapeCsvField(value) {
 }
 
 /** Build CSV string from annotations */
-export function annotationsToCsv(annotations) {
-  const header = 'timestamp,note,category';
+export function annotationsToCsv(annotations, videoFile = '') {
+  const header = 'video_file,start_time,end_time,note,category';
   const rows = annotations.map((a) =>
-    [a.timestamp, a.note, a.category].map(escapeCsvField).join(',')
+    [videoFile, a.startTime, a.endTime, a.note, a.category]
+      .map(escapeCsvField)
+      .join(',')
   );
   return [header, ...rows].join('\n');
 }
 
 /** Trigger browser download of annotations as CSV */
-export function downloadCsv(annotations, filename = 'annotations.csv') {
-  const csv = annotationsToCsv(annotations);
+export function downloadCsv(annotations, filename = 'annotations.csv', videoFile = '') {
+  const csv = annotationsToCsv(annotations, videoFile);
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

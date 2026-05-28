@@ -3,7 +3,9 @@ import { PREDEFINED_CATEGORIES } from '../constants/categories';
 import { formatTimestamp } from '../utils/formatTime';
 
 export default function AnnotationForm({
-  currentTime,
+  intervalStart,
+  intervalEnd,
+  intervalSelectionComplete,
   onSave,
   editingAnnotation,
   onCancelEdit,
@@ -28,14 +30,17 @@ export default function AnnotationForm({
     ? customCategory.trim() || 'other'
     : category;
 
+  const formEnabled = isEditing || intervalSelectionComplete;
+
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!formEnabled) return;
+
     const trimmedNote = note.trim();
     if (!trimmedNote) return;
 
     onSave({
       id: editingAnnotation?.id,
-      timestamp: editingAnnotation?.timestamp ?? currentTime,
       note: trimmedNote,
       category: resolvedCategory,
     });
@@ -54,60 +59,100 @@ export default function AnnotationForm({
     onCancelEdit?.();
   };
 
+  const renderTimeHint = () => {
+    if (isEditing) {
+      return (
+        <>
+          Editing interval:{' '}
+          <strong>
+            {formatTimestamp(editingAnnotation.startTime)} –{' '}
+            {formatTimestamp(editingAnnotation.endTime)}
+          </strong>
+        </>
+      );
+    }
+
+    if (intervalSelectionComplete) {
+      return (
+        <>
+          Current time interval:{' '}
+          <strong>
+            {formatTimestamp(intervalStart)} – {formatTimestamp(intervalEnd)}
+          </strong>
+        </>
+      );
+    }
+
+    if (intervalStart != null) {
+      return (
+        <>
+          Select an <strong>end</strong> point on the timeline (start:{' '}
+          <strong>{formatTimestamp(intervalStart)}</strong>)
+        </>
+      );
+    }
+
+    return (
+      <>
+        Select <strong>start</strong> and <strong>end</strong> points on the timeline to
+        annotate an interval
+      </>
+    );
+  };
+
   return (
-    <form className="annotation-form" onSubmit={handleSubmit}>
+    <form
+      className={`annotation-form${formEnabled ? '' : ' annotation-form--disabled'}`}
+      onSubmit={handleSubmit}
+    >
       <h2>{isEditing ? 'Edit annotation' : 'New annotation'}</h2>
 
-      <p className="form-hint">
-        {isEditing ? (
-          <>Editing at <strong>{formatTimestamp(editingAnnotation.timestamp)}</strong></>
-        ) : (
-          <>Current time: <strong>{formatTimestamp(currentTime)}</strong></>
-        )}
-      </p>
+      <p className="form-hint">{renderTimeHint()}</p>
 
-      <label className="field">
-        <span>Note</span>
-        <textarea
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder="(Optional) Describe what happened at this moment..."
-          rows={3}
-          required
-        />
-      </label>
-
-      <label className="field">
-        <span>Category</span>
-        {!useCustom ? (
-          <select value={category} onChange={(e) => setCategory(e.target.value)}>
-            {PREDEFINED_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
-        ) : (
-          <input
-            type="text"
-            value={customCategory}
-            onChange={(e) => setCustomCategory(e.target.value)}
-            placeholder="Custom category"
+      <fieldset className="annotation-fields" disabled={!formEnabled}>
+        <label className="field">
+          <span>Note</span>
+          <textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="Describe what happened during this interval..."
+            rows={3}
+            required
           />
-        )}
-      </label>
+        </label>
 
-      <label className="checkbox-field">
-        <input
-          type="checkbox"
-          checked={useCustom}
-          onChange={(e) => setUseCustom(e.target.checked)}
-        />
-        Use custom category
-      </label>
+        <label className="field">
+          <span>Category</span>
+          {!useCustom ? (
+            <select value={category} onChange={(e) => setCategory(e.target.value)}>
+              {PREDEFINED_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              type="text"
+              value={customCategory}
+              onChange={(e) => setCustomCategory(e.target.value)}
+              placeholder="Custom category"
+            />
+          )}
+        </label>
+
+        <label className="checkbox-field">
+          <input
+            type="checkbox"
+            checked={useCustom}
+            onChange={(e) => setUseCustom(e.target.checked)}
+          />
+          Use custom category
+        </label>
+      </fieldset>
 
       <div className="form-actions">
-        <button type="submit" className="btn btn-primary">
+        <button type="submit" className="btn btn-primary" disabled={!formEnabled}>
           {isEditing ? 'Update annotation' : 'Save annotation'}
         </button>
         {isEditing && (

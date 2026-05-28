@@ -8,7 +8,7 @@ export default function AnnotationList({
   onEdit,
   onDelete,
 }) {
-  const sorted = [...annotations].sort((a, b) => a.timestamp - b.timestamp);
+  const sorted = [...annotations].sort((a, b) => a.startTime - b.startTime);
 
   const filtered =
     filterCategory === 'all'
@@ -24,7 +24,9 @@ export default function AnnotationList({
     return (
       <section className="annotation-list-section">
         <h2>Annotations</h2>
-        <p className="empty-state">No annotations yet. Add one at the current timestamp.</p>
+        <p className="empty-state">
+          No annotations yet. Select a start and end on the timeline, then add a note.
+        </p>
       </section>
     );
   }
@@ -55,7 +57,7 @@ export default function AnnotationList({
           <table className="annotation-table">
             <thead>
               <tr>
-                <th>Timestamp</th>
+                <th>Interval</th>
                 <th>Note</th>
                 <th>Category</th>
                 <th>Actions</th>
@@ -66,11 +68,12 @@ export default function AnnotationList({
                 <tr
                   key={annotation.id}
                   className="annotation-row"
-                  onClick={() => onJumpTo(annotation.timestamp)}
-                  title="Click to jump to this timestamp"
+                  onClick={() => onJumpTo(annotation.startTime)}
+                  title="Click to jump to the start of this interval"
                 >
                   <td className="col-timestamp">
-                    {formatTimestamp(annotation.timestamp)}
+                    {formatTimestamp(annotation.startTime)} –{' '}
+                    {formatTimestamp(annotation.endTime)}
                   </td>
                   <td className="col-note">{annotation.note}</td>
                   <td className="col-category">

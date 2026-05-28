@@ -4,6 +4,7 @@ import AnnotationForm from './components/AnnotationForm';
 import AnnotationList from './components/AnnotationList';
 import SaveCsvDialog from './components/SaveCsvDialog';
 import { roundTimestamp } from './utils/formatTime';
+import { normalizeInterval, isIntervalComplete } from './utils/interval';
 import { downloadCsv } from './utils/csvExport';
 import { loadAnnotations, saveAnnotations } from './utils/storage';
 import './App.css';
@@ -16,14 +17,23 @@ export default function App() {
   const [videoUrl, setVideoUrl] = useState(null);
   const [videoName, setVideoName] = useState('');
   const [currentTime, setCurrentTime] = useState(0);
+  const [intervalStart, setIntervalStart] = useState(null);
+  const [intervalEnd, setIntervalEnd] = useState(null);
   const [annotations, setAnnotations] = useState(() => loadAnnotations());
   const [editingAnnotation, setEditingAnnotation] = useState(null);
   const [filterCategory, setFilterCategory] = useState('all');
   const [showSaveDialog, setShowSaveDialog] = useState(false);
 
+  const intervalSelectionComplete = isIntervalComplete(intervalStart, intervalEnd);
+
   useEffect(() => {
     saveAnnotations(annotations);
   }, [annotations]);
+
+  const resetIntervalSelection = useCallback(() => {
+    setIntervalStart(null);
+    setIntervalEnd(null);
+  }, []);
 
   const handleVideoUpload = (e) => {
     const file = e.target.files?.[0];
@@ -35,6 +45,7 @@ export default function App() {
     setVideoUrl(url);
     setVideoName(file.name);
     setCurrentTime(0);
+    resetIntervalSelection();
     setEditingAnnotation(null);
     e.target.value = '';
   };
@@ -47,8 +58,15 @@ export default function App() {
     setCurrentTime(time);
   }, []);
 
-  const handleJumpTo = useCallback((timestamp) => {
-    setCurrentTime(timestamp);
+  const handleJumpTo = useCallback((startTime) => {
+    setCurrentTime(startTime);
+  }, []);
+
+  const handleIntervalStartChange = useCallback((time) => {
+    setIntervalStart(time);
+    if (time == null) {
+      setIntervalEnd(null);
+    }
   }, []);
 
   const handleSaveAnnotation = ({ id, note, category }) => {
@@ -62,14 +80,20 @@ export default function App() {
       return;
     }
 
+    if (!intervalSelectionComplete) return;
+
+    const { startTime, endTime } = normalizeInterval(intervalStart, intervalEnd);
+
     const newAnnotation = {
       id: createId(),
-      timestamp: roundTimestamp(currentTime),
+      startTime: roundTimestamp(startTime),
+      endTime: roundTimestamp(endTime),
       note,
       category,
     };
 
     setAnnotations((prev) => [...prev, newAnnotation]);
+    resetIntervalSelection();
   };
 
   const handleEdit = (annotation) => {
@@ -91,8 +115,8 @@ export default function App() {
   };
 
   const handleConfirmDownload = (filename) => {
-    const sorted = [...annotations].sort((a, b) => a.timestamp - b.timestamp);
-    downloadCsv(sorted, filename);
+    const sorted = [...annotations].sort((a, b) => a.startTime - b.startTime);
+    downloadCsv(sorted, filename, videoName);
     setShowSaveDialog(false);
   };
 
@@ -104,12 +128,17 @@ export default function App() {
     }
   };
 
+  const { startTime: displayStart, endTime: displayEnd } = normalizeInterval(
+    intervalStart,
+    intervalEnd
+  );
+
   return (
     <div className="app">
       <header className="app-header">
         <h1>Video Annotation Tool</h1>
         <p className="subtitle">
-          Qualitative research and behavioral coding — annotate videos with timestamped notes.
+          Qualitative research and behavioral coding — annotate videos with time intervals.
         </p>
       </header>
 
@@ -141,15 +170,21 @@ export default function App() {
             <VideoPlayer
               videoUrl={videoUrl}
               currentTime={currentTime}
+              intervalStart={intervalStart}
+              intervalEnd={intervalEnd}
               onTimeUpdate={handleTimeUpdate}
               onSeek={handleSeek}
+              onIntervalStartChange={handleIntervalStartChange}
+              onIntervalEndChange={setIntervalEnd}
             />
 
             <div className="workspace-grid">
               <div className="card">
                 <AnnotationForm
                   key={editingAnnotation?.id ?? 'new'}
-                  currentTime={currentTime}
+                  intervalStart={displayStart}
+                  intervalEnd={displayEnd}
+                  intervalSelectionComplete={intervalSelectionComplete}
                   onSave={handleSaveAnnotation}
                   editingAnnotation={editingAnnotation}
                   onCancelEdit={handleCancelEdit}

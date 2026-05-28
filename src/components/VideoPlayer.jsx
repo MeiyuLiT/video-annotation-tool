@@ -1,7 +1,17 @@
 import { useRef, useState, useEffect } from 'react';
 import { formatTimestamp } from '../utils/formatTime';
+import AnnotationTimeline from './AnnotationTimeline';
 
-export default function VideoPlayer({ videoUrl, currentTime, onTimeUpdate, onSeek }) {
+export default function VideoPlayer({
+  videoUrl,
+  currentTime,
+  intervalStart,
+  intervalEnd,
+  onTimeUpdate,
+  onSeek,
+  onIntervalStartChange,
+  onIntervalEndChange,
+}) {
   const videoRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [duration, setDuration] = useState(0);
@@ -35,13 +45,12 @@ export default function VideoPlayer({ videoUrl, currentTime, onTimeUpdate, onSee
     }
   };
 
-  const handleSeek = (e) => {
-    const value = parseFloat(e.target.value);
+  const handleSeek = (time) => {
     if (videoRef.current) {
-      videoRef.current.currentTime = value;
+      videoRef.current.currentTime = time;
     }
-    setDisplayTime(value);
-    onSeek(value);
+    setDisplayTime(time);
+    onSeek(time);
   };
 
   const handleEnded = () => setIsPlaying(false);
@@ -67,15 +76,14 @@ export default function VideoPlayer({ videoUrl, currentTime, onTimeUpdate, onSee
         </button>
 
         <div className="progress-wrap">
-          <input
-            type="range"
-            className="progress-bar"
-            min={0}
-            max={duration || 0}
-            step={0.01}
-            value={displayTime}
-            onChange={handleSeek}
-            aria-label="Video progress"
+          <AnnotationTimeline
+            duration={duration}
+            currentTime={displayTime}
+            intervalStart={intervalStart}
+            intervalEnd={intervalEnd}
+            onSeek={handleSeek}
+            onIntervalStartChange={onIntervalStartChange}
+            onIntervalEndChange={onIntervalEndChange}
           />
         </div>
 
